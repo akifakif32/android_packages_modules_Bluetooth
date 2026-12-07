@@ -1008,10 +1008,12 @@ static void btu_hcif_hdl_command_complete(bluetooth::hci::CommandCompleteView vi
     case HCI_WRITE_POLICY_SETTINGS:
     case HCI_SNIFF_SUB_RATE: {
       // These legacy commands return a status byte and a connection handle.
-      if (evt_len < 3) {
-        log::error("Short link policy command complete: opcode=0x{:04x}, length={}", opcode, evt_len);
-      } else if (p[0] != HCI_SUCCESS) {
-        log::error("Link policy command 0x{:04x} failed: status=0x{:02x}", opcode, p[0]);
+      auto payload = view.GetPayload();
+      if (payload.size() < 3) {
+        log::error("Short link policy command complete: opcode=0x{:04x}, length={}", opcode,
+                   payload.size());
+      } else if (uint8_t status = *payload.begin(); status != HCI_SUCCESS) {
+        log::error("Link policy command 0x{:04x} failed: status=0x{:02x}", opcode, status);
       }
       break;
     }
